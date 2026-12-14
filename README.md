@@ -22,6 +22,21 @@ A responsive boutique storefront prototype built with React, TypeScript and Vite
 - Concierge / stylist interface with offline fallback
 - Optional Node-based content and social automation scripts
 
+## Architecture at a glance
+
+\`\`\`mermaid
+flowchart TB
+  Shopper[Shopper] --> Storefront[React + Vite storefront]
+  Storefront --> Bundle[Built JavaScript and CSS assets]
+  Bundle --> Theme[Shopify Liquid theme sections]
+  Content[Local content scripts] --> Providers[Gemini / social provider APIs]
+  Secrets[Private local environment or CI secrets] --> Providers
+  Secrets -. never shipped to browser .-> Storefront
+\`\`\`
+
+The storefront build and the server-side content scripts are separate execution paths. Browser-visible \`VITE_*\` configuration is public by design; private provider credentials must remain in the local/server/CI environment.
+
+
 ## Local development
 
 Requires Node.js 20+ and npm.
