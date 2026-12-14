@@ -10,12 +10,13 @@ const __dirname = path.dirname(__filename);
 
 // --- Configuration ---
 const CONFIG = {
-    // Support both standard and VITE_ prefixed variables for local dev compatibility
-    IG_ACCESS_TOKEN: process.env.IG_ACCESS_TOKEN || process.env.VITE_IG_ACCESS_TOKEN,
-    IG_USER_ID: process.env.IG_USER_ID || process.env.VITE_IG_USER_ID,
-    SHOPIFY_SHOP_URL: process.env.VITE_SHOPIFY_SHOP_URL || 'https://klyora-2.myshopify.com',
+    // Node-only automation reads server-side environment variables from .env/CI secrets.
+    // Never use VITE_ values here; those are intended for browser bundles.
+    IG_ACCESS_TOKEN: process.env.IG_ACCESS_TOKEN,
+    IG_USER_ID: process.env.IG_USER_ID,
+    SHOPIFY_SHOP_URL: process.env.SHOPIFY_SHOP_URL || 'https://klyora-2.myshopify.com',
     DISPLAY_SHOP_URL: 'https://klyora-2.myshopify.com',
-    GEMINI_API_KEY: process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY,
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
     get IS_LIVE_MODE() {
         return !!(this.IG_ACCESS_TOKEN && this.IG_USER_ID);
     }
