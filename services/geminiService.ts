@@ -27,11 +27,14 @@ export interface ChromaPalette {
 }
 
 export class GeminiService {
-  // Centralized Helper for API Key
+  // Direct browser-side Gemini calls are permitted only for local development.
+  // A production API key must never be shipped in VITE_* or window runtime config.
+  // Production AI features should call a server-side proxy that owns the secret.
   private _getApiKey(): string | undefined {
-    const envKey = (import.meta as any).env?.VITE_GEMINI_API_KEY;
-    const windowKey = (window as any).KlyoraConfig?.geminiApiKey;
-    return (envKey && envKey.length > 5) ? envKey : windowKey;
+    const env = (import.meta as any).env;
+    if (!env?.DEV) return undefined;
+    const envKey = env.VITE_GEMINI_API_KEY;
+    return (typeof envKey === 'string' && envKey.length > 5) ? envKey : undefined;
   }
 
   private async urlToBase64(url: string): Promise<string | null> {
