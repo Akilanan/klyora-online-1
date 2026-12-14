@@ -29,6 +29,7 @@ jobs:
           cache: npm
 
       - name: Install locked dependencies
+        id: install
         run: npm ci
 
       - name: Build storefront
@@ -42,11 +43,29 @@ jobs:
       - name: Ensure committed Shopify assets match the source build
         run: git diff --exit-code -- assets/klyora.js assets/klyora.css
 
-      # Current dependency audit has reported advisories. Publish a report so
-      # maintainers can review exact packages before applying breaking upgrades.
       - name: Generate dependency audit report
-        if: always()
+        id: audit
+        if: always() && steps.install.outcome == 'success'
         run: npm audit --json > npm-audit.json || true
+
+      - name: Enforce dependency audit policy
+        if: always() && steps.audit.outcome == 'success'
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('npm-audit.json', 'utf8'));
+          const counts = report.metadata?.vulnerabilities;
+          if (!counts) {
+            console.error('Audit report is missing vulnerability metadata; dependency status is unknown.');
+            process.exit(1);
+          }
+          console.log(JSON.stringify(counts, null, 2));
+          if ((counts.critical || 0) > 0 || (counts.high || 0) > 0) {
+            console.error('Dependency audit policy failed: critical/high vulnerabilities must be resolved.');
+            process.exit(1);
+          }
+          console.log('Dependency audit policy passed: no critical or high vulnerabilities.');
+          NODE
 
       - name: Upload dependency audit report
         if: always()
