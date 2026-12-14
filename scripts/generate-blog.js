@@ -7,7 +7,12 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY);
+const apiKey = process.env.GEMINI_API_KEY;
+if (!apiKey) {
+    console.error("Set GEMINI_API_KEY in your local .env file. Do not use a VITE_ prefixed key.");
+    process.exit(1);
+}
+const genAI = new GoogleGenerativeAI(apiKey);
 
 const TOPICS = [
     "The Return of Silence: Why Logo-Mania is Dead",
@@ -19,11 +24,6 @@ const TOPICS = [
 
 async function generateBlogPosts() {
     console.log("⚡ Starting Klyora Luxury Blog Generator...");
-
-    if (!genAI) {
-        console.error("❌ No API Key found.");
-        return;
-    }
 
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
     let output = "# Maison Klyora: Generated Editorial Content\n\n";
