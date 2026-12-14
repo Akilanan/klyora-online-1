@@ -1,29 +1,28 @@
 # Klyora — React storefront prototype
 
-A responsive boutique storefront prototype built with React, TypeScript and Vite. The repository explores a premium retail experience with catalog browsing, product quick views, cart and wishlist interactions, editorial sections, and optional AI-assisted styling flows.
+A responsive boutique storefront prototype built with React, TypeScript and Vite. The repository explores product discovery, cart and wishlist interactions, editorial content, and optional AI-assisted styling concepts.
 
 > **Status:** student portfolio / storefront prototype. It is not a verified live commerce deployment. Product data, checkout, shipping, returns, customer accounts, analytics and social integrations must be checked against the target Shopify store before being represented as production features.
 
 ## Stack
 
 - React 19 and TypeScript
-- Vite 6
-- Tailwind CSS
-- Shopify Storefront API integration (see `services/shopifyService.ts`)
-- Optional Gemini integration currently restricted to local development
+- Vite 6 and Tailwind CSS
+- Shopify theme integration through Liquid sections
+- Node scripts for editorial and social-workflow experiments
+- Optional Gemini integration currently restricted to local development; production browser builds use the offline fallback until a server-side proxy is implemented.
 
-## Notable UI areas
+## Notable areas
 
 - Product browsing, search, category and material filters
-- Product quick view and variant selection
-- Cart and saved-look / wishlist interactions
-- Editorial content, journal, press and trust sections
-- Concierge / stylist interface with offline fallback behavior
-- Responsive layout and reusable UI components
+- Product quick view, variant selection, cart and wishlist
+- Editorial sections and responsive storefront layouts
+- Concierge / stylist interface with offline fallback
+- Optional Node-based content and social automation scripts
 
-## Run locally
+## Local development
 
-Requires Node.js and npm.
+Requires Node.js 20+ and npm.
 
 ```bash
 npm ci
@@ -33,34 +32,26 @@ npm run dev
 
 Open the local URL printed by Vite (normally `http://127.0.0.1:3000`).
 
-## Configuration and security
-
-- Never commit `.env`, `.env.local`, API keys, Shopify Admin tokens, Meta access tokens or customer data.
-- Values beginning with `VITE_` are browser-visible. Do not put production secrets in them.
-- Browser-side Gemini calls are disabled in production until a server-side API proxy is configured.
-- Read [SECURITY_GUIDE.md](SECURITY_GUIDE.md) before adding integrations or deploying.
-- Do not use real customer data in this prototype.
-
-## Production work still required
-
-- A server-side Gemini proxy with authentication, rate limits and usage controls.
-- Verify the Shopify Storefront API configuration and checkout hand-off on the target store.
-- Verify account, order, returns, loyalty and customer-data flows against real provider APIs.
-- Add automated tests for cart, checkout hand-off, account and integration error states.
-- Add a privacy policy and consent review before enabling analytics, pixels or social integrations.
-- Run dependency and secret scans before publishing a deployment.
-
-## Useful commands
+## Quality and security checks
 
 ```bash
-npm run dev
+npm run check:security
 npm run build
-npm run preview
 ```
 
-## Repository
+GitHub Actions runs the build and secret scan. The build refreshes the committed Shopify theme assets so the Liquid `asset_url` references stay in sync with source.
 
-- Main application: [`App.tsx`](App.tsx)
-- Gemini service: [`services/geminiService.ts`](services/geminiService.ts)
-- Shopify integration: [`services/shopifyService.ts`](services/shopifyService.ts)
-- Security guidance: [`SECURITY_GUIDE.md`](SECURITY_GUIDE.md)
+- Never commit `.env`, `.env.local`, Gemini API keys, Shopify Admin tokens, Meta access tokens, or customer data.
+- Browser-visible `VITE_*` values are not secrets.
+- Server-side scripts use `GEMINI_API_KEY`, `IG_ACCESS_TOKEN`, and `IG_USER_ID` only from local environment files or GitHub Actions secrets.
+- Production Gemini features require a server-side API proxy with rate and usage controls.
+- Read [SECURITY_GUIDE.md](SECURITY_GUIDE.md) and [INSTRUCTIONS_SOCIAL_API.md](INSTRUCTIONS_SOCIAL_API.md) before enabling integrations.
+
+## Production work remaining
+
+- Implement and verify a server-side Gemini proxy.
+- Verify Shopify Storefront API and checkout hand-off against the target shop.
+- Verify account, order, return, loyalty and customer-data flows against actual provider APIs.
+- Add automated tests for cart, checkout hand-off and integration error states.
+- Review privacy policy, customer consent and analytics/pixel configuration before activation.
+- Run dependency updates and security reviews before each production release.
