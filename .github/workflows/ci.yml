@@ -6,8 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+# CI must never have write access to repository contents. Pull-request code is untrusted.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: klyora-ci-${{ github.ref }}
@@ -30,31 +31,28 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
-      # Build first: assets/klyora.js is a committed Shopify theme asset and must
-      # be regenerated from the reviewed source before scanning the deployable bundle.
       - name: Build storefront
         run: npm run build
 
       - name: Check source and generated artifacts for secrets
         run: npm run check:security
 
-      # Shopify consumes the compiled asset from the repository via asset_url.
-      # Refresh it only on trusted pushes to main, never from a pull_request token.
-      - name: Commit refreshed Shopify theme assets
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/klyora.js assets/klyora.css
-          if git diff --cached --quiet; then
-            echo "Shopify theme assets are already current."
-          else
-            git commit -m "build: refresh Shopify storefront assets"
-            git push origin HEAD:main
-          fi
+      # Shopify consumes the compiled JS/CSS from the repository. Keep committed
+      # theme assets reproducible without granting CI a write token.
+      - name: Ensure committed Shopify assets match the source build
+        run: git diff --exit-code -- assets/klyora.js assets/klyora.css
 
-      - name: Report dependency audit summary
+      # Current dependency audit has reported advisories. Publish a report so
+      # maintainers can review exact packages before applying breaking upgrades.
+      - name: Generate dependency audit report
         if: always()
-        run: |
-          npm audit --json > npm-audit.json || true
-          node -e "const r=require('./npm-audit.json'); const m=r.metadata?.vulnerabilities ?? {}; console.log('npm audit:', JSON.stringify(m));"
+        run: npm audit --json > npm-audit.json || true
+
+      - name: Upload dependency audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: npm-audit.json
+          if-no-files-found: warn
+          retention-days: 14
