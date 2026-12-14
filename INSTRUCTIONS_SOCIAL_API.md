@@ -1,50 +1,38 @@
-# How to Get Your Instagram "Live Mode" Keys 🔑
+# Instagram Graph API setup (server-side secrets only)
 
-To enable the Klyora Social Auto-Poster to publish to your real command, you need two things from Meta:
+This guide is for configuring the Instagram publishing workflow. Never paste access tokens, app secrets, passwords, or account recovery codes into ChatGPT, GitHub issues, README files, or source code.
 
-1.  **IG_ACCESS_TOKEN** (The Key)
-2.  **IG_USER_ID** (The Lock)
+## 1. Create a Meta app
 
-Follow these exact steps:
+1. Open [Meta for Developers](https://developers.facebook.com/).
+2. Create or select the app associated with the Instagram professional account.
+3. Add the Instagram Graph API product and complete Meta's required business/account setup.
+4. Request only the permissions needed by the publishing workflow, then complete any app review / business verification required by Meta.
 
-### Step 1: Create a Meta App
-1.  Go to [developers.facebook.com](https://developers.facebook.com/) and log in.
-2.  Click **My Apps** (top right) -> **Create App**.
-3.  Select **Other** -> **Next**.
-4.  Select **Business** -> **Next**.
-5.  Name it `Klyora Social` and click **Create App**.
+## 2. Obtain and verify the publishing credentials
 
-### Step 2: Add Instagram to the App
-1.  On the App Dashboard, scroll down to find **Instagram Graph API**.
-2.  Click **Set Up**.
+Use the current Meta Graph API Explorer and the official documentation for the app/account type. Meta changes permission names and review requirements; do not rely on an old token-generation screenshot.
 
-### Step 3: Generate the Token via Graph Explorer
-1.  In the left sidebar, go to **Tools** -> **Graph API Explorer**.
-2.  **Meta App**: Ensure "Klyora Social" is selected.
-3.  **User or Page**: Select "Get User Access Token".
-    *   *Note*: If asked, authorize with your Facebook account that manages the Page.
-4.  **Permissions** (Crucial):
-    *   Click the "Add a Permission" dropdown.
-    *   Search for and add: `instagram_basic`
-    *   Search for and add: `instagram_content_publish`
-    *   *Also recommended*: `pages_show_list`, `pages_read_engagement`.
-5.  Click **Generate Access Token**.
-    *   A popup will ask you to confirm. Select your **Facebook Business Page** and your **Instagram Business Account**.
-6.  **Copy the Token**: This long string in the "Access Token" field is your **IG_ACCESS_TOKEN**.
+The automation expects these server-side variables:
 
-### Step 4: Get Your User ID
-1.  In the same Graph API Explorer.
-2.  In the query bar (where it says `me?fields=id,name`), delete everything and type:
-    `me/accounts?fields=instagram_business_account`
-3.  Click **Submit**.
-4.  Look at the JSON response. Find the `id` inside `instagram_business_account`.
-    *   It will look like: `"instagram_business_account": { "id": "178414000..." }`
-5.  This number is your **IG_USER_ID**.
+- `IG_ACCESS_TOKEN`
+- `IG_USER_ID`
 
-### Final Step
-Paste them into the chat like this:
-```
-Token: [YOUR_TOKEN]
-ID: [YOUR_ID]
-```
-I will handle the rest!
+Treat both as secrets. Tokens are revocable and may expire; use Meta's supported long-lived-token process where applicable and monitor expiry.
+
+## 3. Store credentials securely
+
+For local Node scripts, put credentials in an ignored local `.env` file. Do not prefix these variables with `VITE_`: Vite publishes `VITE_*` values into browser JavaScript.
+
+For GitHub Actions:
+
+1. Open the repository **Settings → Secrets and variables → Actions**.
+2. Add `IG_ACCESS_TOKEN`, `IG_USER_ID`, and `GEMINI_API_KEY` as repository secrets.
+3. Ensure workflow YAML passes them only through the step's `env:` block.
+4. Never echo, print, artifact, or commit secret values.
+
+For production AI storefront features, call a server-side proxy that holds the Gemini key. The current storefront build intentionally does not call Gemini directly from the browser.
+
+## 4. Verify without exposing credentials
+
+Run the workflow manually with non-secret input only, inspect the redacted logs, and verify that a test publish behaves as expected. Rotate any credential that was ever committed, pasted into a message, included in a screenshot, or written into a public build.
