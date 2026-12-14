@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: klyora-ci-${{ github.ref }}
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -30,8 +30,31 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
-      - name: Check for committed secrets and unsafe theme config
-        run: npm run check:security
-
+      # Build first: assets/klyora.js is a committed Shopify theme asset and must
+      # be regenerated from the reviewed source before scanning the deployable bundle.
       - name: Build storefront
         run: npm run build
+
+      - name: Check source and generated artifacts for secrets
+        run: npm run check:security
+
+      # Shopify consumes the compiled asset from the repository via asset_url.
+      # Refresh it only on trusted pushes to main, never from a pull_request token.
+      - name: Commit refreshed Shopify theme assets
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/klyora.js assets/klyora.css
+          if git diff --cached --quiet; then
+            echo "Shopify theme assets are already current."
+          else
+            git commit -m "build: refresh Shopify storefront assets"
+            git push origin HEAD:main
+          fi
+
+      - name: Report dependency audit summary
+        if: always()
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const r=require('./npm-audit.json'); const m=r.metadata?.vulnerabilities ?? {}; console.log('npm audit:', JSON.stringify(m));"
