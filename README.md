@@ -1,5 +1,7 @@
 # Klyora — React storefront prototype
 
+[![CI](https://github.com/Akilanan/klyora-online-1/actions/workflows/ci.yml/badge.svg)](https://github.com/Akilanan/klyora-online-1/actions/workflows/ci.yml)
+
 A responsive boutique storefront prototype built with React, TypeScript and Vite. The repository explores product discovery, cart and wishlist interactions, editorial content, and optional AI-assisted styling concepts.
 
 > **Status:** student portfolio / storefront prototype. It is not a verified live commerce deployment. Product data, checkout, shipping, returns, customer accounts, analytics and social integrations must be checked against the target Shopify store before being represented as production features.
