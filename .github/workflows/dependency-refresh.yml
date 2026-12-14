@@ -1,0 +1,37 @@
+name: Refresh dependency lockfile
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dependency-refresh.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply non-breaking security updates to lockfile
+        run: npm audit fix --package-lock-only --ignore-scripts --no-fund
+      - name: Install exactly the refreshed dependency tree
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build and secret checks
+        run: |
+          npm run build
+          npm run check:security
+      - name: Generate audit report
+        run: npm audit --json > npm-audit.json || true
+      - name: Upload refreshed lockfile and audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: klyora-dependency-refresh
+          path: |
+            package-lock.json
+            npm-audit.json
+          retention-days: 3
